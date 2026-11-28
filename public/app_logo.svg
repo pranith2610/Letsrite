@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="letsrite-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="accent-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded App Icon Background -->
+  <rect width="512" height="512" rx="128" fill="url(#letsrite-grad)"/>
+
+  <!-- Minimal Document Base -->
+  <rect x="136" y="100" width="240" height="312" rx="24" fill="#ffffff" opacity="0.98"/>
+
+  <!-- Document Header lines -->
+  <rect x="176" y="156" width="120" height="18" rx="9" fill="#94a3b8"/>
+  <rect x="176" y="196" width="160" height="12" rx="6" fill="#cbd5e1"/>
+  <rect x="176" y="224" width="140" height="12" rx="6" fill="#cbd5e1"/>
+  <rect x="176" y="252" width="160" height="12" rx="6" fill="#cbd5e1"/>
+
+  <!-- Modern Stylized Quill / Pen Nib in Blue -->
+  <g transform="translate(260, 240)">
+    <path d="M72 0 L108 36 C108 36, 68 84, 40 108 L20 120 L28 100 C48 72, 72 0, 72 0 Z" fill="url(#accent-grad)"/>
+    <circle cx="56" cy="76" r="6" fill="#ffffff"/>
+  </g>
+</svg>

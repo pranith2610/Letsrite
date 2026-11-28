@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --brand-navy: #0f2942;
+  --brand-blue: #1e3a8a;
+  --brand-emerald: #10b981;
+  --card-bg: #ffffff;
+  --border-hairline: #e2e8f0;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom Letter Document Typography classes */
+.font-formal-times {
+  font-family: "Times New Roman", Times, Georgia, serif;
+}
+
+.font-formal-georgia {
+  font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+.font-formal-sans {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* Realistic A4 Paper Shadows */
+.paper-sheet-shadow {
+  box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04), 0 0 1px 1px rgba(15, 23, 42, 0.06);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ===================================================
+   PRINT STYLESHEET
+   Dedicated print styles to produce flawless A4 paper
+   =================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12.7mm;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 12pt !important;
+    line-height: 1.5 !important;
+  }
+
+  /* Hide entire application shell */
+  header,
+  nav,
+  aside,
+  .no-print,
+  .app-sidebar,
+  .app-header,
+  .editor-panel,
+  .floating-hud,
+  .print-guide-marker,
+  .toast-container {
+    display: none !important;
+  }
+
+  /* Main preview container expands to 100% */
+  .preview-wrapper {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    overflow: visible !important;
+  }
+
+  #official-letter-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    min-height: auto !important;
+    max-width: none !important;
+    transform: none !important;
+    background: transparent !important;
+    page-break-after: avoid;
+  }
+
+  .page-break {
+    page-break-before: always;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
