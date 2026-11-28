@@ -57,23 +57,12 @@ export function Header({
         )}
 
         <Link href="/" className="flex items-center gap-2.5 group">
-          {/* Modern Minimal letsrite Logo */}
-          <div className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-white shadow-xs group-hover:bg-slate-800 transition-colors">
-            <FileText className="w-5 h-5 text-blue-400" />
-          </div>
-          <div className="hidden sm:block">
-            <div className="flex items-center gap-1.5">
-              <span className="font-bold text-slate-900 text-sm tracking-tight leading-none">
-                letsrite
-              </span>
-              <span className="text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/60 px-1.5 py-0.5 rounded">
-                Official
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 font-medium leading-none mt-1">
-              Document Generator
-            </p>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo.png"
+            alt="LetsRite Logo"
+            className="h-8 w-auto object-contain rounded-lg shrink-0"
+          />
         </Link>
 
         {/* Vertical divider */}
