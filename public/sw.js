@@ -1,12 +1,18 @@
-// Service Worker for letsrite PWA offline shell caching
-const CACHE_NAME = 'letsrite-v1';
+// Service Worker for LetsRite PWA
+const CACHE_NAME = 'letsrite-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys().then((keys) => {
+      return Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      );
+    }).then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener('fetch', (event) => {
