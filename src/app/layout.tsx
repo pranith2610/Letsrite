@@ -59,6 +59,9 @@ export const metadata: Metadata = {
     title: 'letsrite | Free Official Letter Generator',
     description: 'Instant official and academic letter generator with live A4 preview and PDF export.',
   },
+  verification: {
+    google: 'AAyZMBGiQOxn1m3FKLQAWKBMjYyajABKBqiAb_EA3rM',
+  },
   robots: {
     index: true,
     follow: true,
