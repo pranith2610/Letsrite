@@ -134,11 +134,8 @@ export function LetterForm({
             </div>
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                01. Letter Details (Date & Place)
+                01. Date & Place
               </h3>
-              <p className="text-[11px] text-slate-500">
-                Official dispatch location and date
-              </p>
             </div>
           </div>
           {openSections.meta ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
@@ -200,11 +197,8 @@ export function LetterForm({
             </div>
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                02. Sender Information (FROM)
+                02. Sender (FROM)
               </h3>
-              <p className="text-[11px] text-slate-500">
-                Sender identification and department
-              </p>
             </div>
           </div>
           {openSections.sender ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
@@ -322,11 +316,8 @@ export function LetterForm({
             </div>
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                03. Recipient Information (TO)
+                03. Recipient (TO)
               </h3>
-              <p className="text-[11px] text-slate-500">
-                Pre-configured institutional authority
-              </p>
             </div>
           </div>
           {openSections.recipient ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
@@ -430,11 +421,8 @@ export function LetterForm({
             </div>
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                04. Salutation & Subject
+                04. Subject & Salutation
               </h3>
-              <p className="text-[11px] text-slate-500">
-                Formal greeting and subject headline
-              </p>
             </div>
           </div>
           {openSections.subject ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
@@ -529,7 +517,7 @@ export function LetterForm({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                  05. Letter Content (Body)
+                  05. Body Content
                 </h3>
                 {errors.content && (
                   <span className="text-[10px] font-semibold text-rose-600">
@@ -537,9 +525,6 @@ export function LetterForm({
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-slate-500">
-                Main variable content with preserved paragraphs
-              </p>
             </div>
           </div>
           {openSections.content ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
@@ -607,11 +592,8 @@ export function LetterForm({
             </div>
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                06. Closing & Signatory Details
+                06. Signatory & Close
               </h3>
-              <p className="text-[11px] text-slate-500">
-                Formal valediction and signatory title
-              </p>
             </div>
           </div>
           {openSections.signature ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}

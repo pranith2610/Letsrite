@@ -112,22 +112,16 @@ ${data.signatoryName || data.fromName || '[NAME]'}
       <div className="h-12 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 flex items-center justify-between z-10 shrink-0 no-print">
         {/* Left: View Mode Indicator & Letterhead switch */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200/80 px-2.5 py-1 rounded-md">
-            <Eye className="w-3.5 h-3.5 text-blue-600" />
-            <span>A4 Document Canvas</span>
-          </div>
-
           <button
             type="button"
             onClick={() => setLetterheadMode(!letterheadMode)}
-            className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
               letterheadMode
                 ? 'bg-blue-50 border-blue-200 text-blue-700 font-semibold'
                 : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
             }`}
-            title="Toggle between Formal Letterhead banner or Plain official letter format"
           >
-            <span>College Header</span>
+            <span>Header</span>
             <span className={`text-[10px] px-1 py-0.2 rounded font-mono ${letterheadMode ? 'bg-blue-200 text-blue-800' : 'bg-slate-100 text-slate-500'}`}>
               {letterheadMode ? 'ON' : 'OFF'}
             </span>

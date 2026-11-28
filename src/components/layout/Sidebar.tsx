@@ -109,25 +109,11 @@ export function Sidebar({ draftsCount = 0, isOpenMobile = false, onCloseMobile }
         })}
       </nav>
 
-      {/* Institutional Credentials Badge */}
-      <div className="p-4 border-t border-slate-100 bg-slate-50/70">
-        <div className="p-3 bg-white border border-slate-200/90 rounded-xl shadow-2xs">
-          <div className="flex items-center gap-2 mb-1.5">
-            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span className="text-[11px] font-bold text-slate-800 uppercase tracking-tight">
-              letsrite
-            </span>
-          </div>
-          <p className="text-[10px] text-slate-500 leading-tight">
-            Academic & Official Letter Drafter
-          </p>
-          <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[9px] text-slate-400 font-medium">
-            <span>Official Format</span>
-            <span className="text-emerald-700 bg-emerald-50 px-1 py-0.5 rounded font-mono">
-              Ready
-            </span>
-          </div>
-        </div>
+      {/* Footer Branding */}
+      <div className="p-3 border-t border-slate-100 bg-slate-50/70 text-center">
+        <span className="text-[11px] font-semibold text-slate-500">
+          letsrite • 2026
+        </span>
       </div>
     </div>
   );

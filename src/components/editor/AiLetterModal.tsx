@@ -309,10 +309,7 @@ export function AiLetterModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-50 border-t border-slate-100">
-          <p className="text-[11px] text-slate-500 hidden sm:block">
-            Once generated, every field remains 100% editable in the editor.
-          </p>
+        <div className="flex items-center justify-end px-4 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-100">
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
             <button
               type="button"
