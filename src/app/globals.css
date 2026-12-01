@@ -54,6 +54,7 @@ body {
 /* ===================================================
    PRINT STYLESHEET
    Dedicated print styles to produce flawless A4 paper
+   on both Mobile Chrome and Desktop browsers
    =================================================== */
 @media print {
   @page {
@@ -61,14 +62,17 @@ body {
     margin: 12.7mm;
   }
 
-  html, body {
+  html,
+  body {
     background: #ffffff !important;
     color: #000000 !important;
     width: 100% !important;
     height: auto !important;
+    min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
-    font-size: 12pt !important;
+    overflow: visible !important;
+    font-size: 11.5pt !important;
     line-height: 1.5 !important;
   }
 
@@ -86,12 +90,29 @@ body {
     display: none !important;
   }
 
-  /* Main preview container expands to 100% */
-  .preview-wrapper {
-    padding: 0 !important;
+  /* Reset layout wrappers so mobile hidden/flex/overflow never clips print */
+  .print-root,
+  .print-body,
+  .print-main,
+  .print-split,
+  .preview-panel-container,
+  .preview-wrapper,
+  .preview-desk,
+  .preview-scale-outer,
+  .preview-scale-wrapper {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
     margin: 0 !important;
-    background: transparent !important;
+    padding: 0 !important;
+    background: #ffffff !important;
     overflow: visible !important;
+    transform: none !important;
+    box-shadow: none !important;
+    border: none !important;
   }
 
   #official-letter-sheet {
@@ -100,11 +121,18 @@ body {
     padding: 0 !important;
     margin: 0 !important;
     width: 100% !important;
-    min-height: auto !important;
-    max-width: none !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
     transform: none !important;
-    background: transparent !important;
-    page-break-after: avoid;
+    background: #ffffff !important;
+    font-size: 11.5pt !important;
+    line-height: 1.5 !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .page-break {

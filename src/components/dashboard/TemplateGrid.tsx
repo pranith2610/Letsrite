@@ -17,9 +17,10 @@ import {
 
 interface TemplateGridProps {
   onSelectTemplate?: (template: LetterTemplate) => void;
+  limit?: number;
 }
 
-export function TemplateGrid({ onSelectTemplate }: TemplateGridProps) {
+export function TemplateGrid({ onSelectTemplate, limit }: TemplateGridProps) {
   const router = useRouter();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [previewTemplate, setPreviewTemplate] = useState<LetterTemplate | null>(null);
@@ -29,6 +30,8 @@ export function TemplateGrid({ onSelectTemplate }: TemplateGridProps) {
   const filtered = selectedCategory === 'All'
     ? OFFICIAL_TEMPLATES
     : OFFICIAL_TEMPLATES.filter((t) => t.category === selectedCategory);
+
+  const displayedTemplates = limit ? filtered.slice(0, limit) : filtered;
 
   const handleUse = (tmpl: LetterTemplate) => {
     if (onSelectTemplate) {
@@ -59,7 +62,7 @@ export function TemplateGrid({ onSelectTemplate }: TemplateGridProps) {
 
       {/* Grid of Templates */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {filtered.map((tmpl) => (
+        {displayedTemplates.map((tmpl) => (
           <div
             key={tmpl.id}
             className="bg-white rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group"

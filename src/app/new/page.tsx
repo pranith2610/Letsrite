@@ -215,20 +215,25 @@ function LetterEditorInner() {
     if (!validateForm()) return;
 
     setIsDownloadingPdf(true);
-    showToast('Generating PDF', 'Preparing high-resolution A4 document...', 'info', 2000);
+    showToast('Generating PDF', 'Preparing A4 document...', 'info', 2000);
 
     const result = await generateLetterPdf({
-      elementId: 'official-letter-sheet',
-      fromName: letterData.fromName,
-      date: letterData.date,
+      data: letterData,
+      settings,
+      includeCollegeHeader: letterData.includeCollegeHeader,
     });
 
     setIsDownloadingPdf(false);
 
     if (result.success) {
-      showToast('PDF Exported', `Saved as ${result.filename}`, 'success', 3500);
+      showToast('PDF Downloaded', `Saved as ${result.filename}`, 'success', 3500);
     } else {
-      showToast('PDF Generation Notice', 'Opening browser print dialog as high-fidelity fallback.', 'info');
+      showToast(
+        'PDF Export Failed',
+        result.error || 'Opening print dialog instead.',
+        'error',
+        4000
+      );
       triggerPrintLetter();
     }
   };
@@ -253,7 +258,7 @@ function LetterEditorInner() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-100">
+    <div className="min-h-screen flex flex-col bg-slate-100 print-root">
       {/* App Header */}
       <Header
         letterTitle={letterData.title}
@@ -270,7 +275,7 @@ function LetterEditorInner() {
       />
 
       {/* Main Body Shell */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden print-body">
         {/* Sidebar */}
         <Sidebar
           isOpenMobile={isMobileMenuOpen}
@@ -278,9 +283,9 @@ function LetterEditorInner() {
         />
 
         {/* Workspace Area */}
-        <main className="flex-1 flex flex-col overflow-hidden">
+        <main className="flex-1 flex flex-col overflow-hidden print-main">
           {/* Mobile Tab Switcher */}
-          <div className="md:hidden flex border-b border-slate-200 bg-white shrink-0">
+          <div className="md:hidden flex border-b border-slate-200 bg-white shrink-0 no-print">
             <button
               onClick={() => setMobileTab('edit')}
               className={`flex-1 py-3 text-xs font-bold flex items-center justify-center gap-1.5 border-b-2 transition-colors ${
@@ -306,10 +311,10 @@ function LetterEditorInner() {
           </div>
 
           {/* Split Screen Container (Side-by-Side on Desktop) */}
-          <div className="flex-1 flex overflow-hidden">
+          <div className="flex-1 flex overflow-hidden print-split">
             {/* Left Panel: Letter Form */}
             <div
-              className={`w-full md:w-[48%] lg:w-[45%] xl:w-[42%] flex flex-col overflow-hidden ${
+              className={`w-full md:w-[48%] lg:w-[45%] xl:w-[42%] flex flex-col overflow-hidden no-print ${
                 mobileTab === 'preview' ? 'hidden md:flex' : 'flex'
               }`}
             >
@@ -329,7 +334,7 @@ function LetterEditorInner() {
 
             {/* Right Panel: Live A4 Document Preview */}
             <div
-              className={`w-full md:flex-1 flex flex-col overflow-hidden ${
+              className={`w-full md:flex-1 flex flex-col overflow-hidden preview-panel-container ${
                 mobileTab === 'edit' ? 'hidden md:flex' : 'flex'
               }`}
             >
@@ -338,6 +343,7 @@ function LetterEditorInner() {
                 settings={settings}
                 onDownloadPdf={handleDownloadPdf}
                 isDownloadingPdf={isDownloadingPdf}
+                onToggleHeader={(enabled) => handleDataChange({ includeCollegeHeader: enabled })}
               />
             </div>
           </div>

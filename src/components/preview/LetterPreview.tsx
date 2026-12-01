@@ -6,15 +6,12 @@ import { formatDateToFormal, splitParagraphs } from '@/utils/formatters';
 import { 
   ZoomIn, 
   ZoomOut, 
-  Maximize2, 
   Printer, 
   Download, 
   Copy, 
   Check, 
-  FileCheck2,
-  Eye,
   Sliders,
-  Sparkles
+  Loader2,
 } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
 import { triggerPrintLetter } from '@/utils/pdfGenerator';
@@ -24,6 +21,7 @@ interface LetterPreviewProps {
   settings?: AppSettings;
   onDownloadPdf?: () => void;
   isDownloadingPdf?: boolean;
+  onToggleHeader?: (enabled: boolean) => void;
 }
 
 export function LetterPreview({
@@ -31,12 +29,23 @@ export function LetterPreview({
   settings,
   onDownloadPdf,
   isDownloadingPdf = false,
+  onToggleHeader,
 }: LetterPreviewProps) {
   const { showToast } = useToast();
   const [zoomLevel, setZoomLevel] = useState<number>(100);
   const [showGuides, setShowGuides] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
-  const [letterheadMode, setLetterheadMode] = useState<boolean>(data.includeCollegeHeader ?? false);
+  const [localLetterheadMode, setLocalLetterheadMode] = useState<boolean>(data.includeCollegeHeader ?? false);
+  const [sheetHeight, setSheetHeight] = useState<number>(1123);
+  const sheetRef = React.useRef<HTMLDivElement | null>(null);
+
+  const letterheadMode = data.includeCollegeHeader ?? localLetterheadMode;
+
+  const handleToggleHeader = () => {
+    const next = !letterheadMode;
+    setLocalLetterheadMode(next);
+    onToggleHeader?.(next);
+  };
 
   // Auto-fit zoom on small mobile screens on mount
   React.useEffect(() => {
@@ -44,10 +53,25 @@ export function LetterPreview({
       const screenWidth = window.innerWidth;
       if (screenWidth < 640) {
         // Fits 794px A4 sheet cleanly within mobile screen width
-        const autoZoom = Math.min(100, Math.max(40, Math.round(((screenWidth - 32) / 794) * 100)));
+        const autoZoom = Math.min(100, Math.max(38, Math.floor(((screenWidth - 24) / 794) * 100)));
         setZoomLevel(autoZoom);
       }
     }
+  }, []);
+
+  // Track exact A4 sheet height so zoomed mobile preview has zero dead scroll space
+  React.useEffect(() => {
+    const el = sheetRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const updateHeight = () => {
+      if (el.offsetHeight > 0) {
+        setSheetHeight(el.offsetHeight);
+      }
+    };
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   const formattedDate = formatDateToFormal(data.date);
@@ -103,18 +127,20 @@ ${data.signatoryName || data.fromName || '[NAME]'}
   };
 
   const handleZoom = (delta: number) => {
-    setZoomLevel((prev) => Math.min(150, Math.max(50, prev + delta)));
+    setZoomLevel((prev) => Math.min(150, Math.max(35, prev + delta)));
   };
+
+  const scale = zoomLevel / 100;
 
   return (
     <div className="flex-1 flex flex-col h-full bg-slate-200/70 overflow-hidden relative preview-wrapper">
       {/* Floating Canvas HUD / Action Toolbar */}
-      <div className="h-12 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 flex items-center justify-between z-10 shrink-0 no-print">
+      <div className="h-12 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-3 sm:px-4 flex items-center justify-between z-10 shrink-0 no-print">
         {/* Left: View Mode Indicator & Letterhead switch */}
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setLetterheadMode(!letterheadMode)}
+            onClick={handleToggleHeader}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
               letterheadMode
                 ? 'bg-blue-50 border-blue-200 text-blue-700 font-semibold'
@@ -215,32 +241,45 @@ ${data.signatoryName || data.fromName || '[NAME]'}
               className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#0f2942] hover:bg-[#1e3a8a] text-white text-xs font-semibold transition-colors shadow-2xs disabled:opacity-60"
               title="Download PDF"
             >
-              <Download className="w-3.5 h-3.5 text-amber-300" />
-              <span className="hidden sm:inline">PDF</span>
+              {isDownloadingPdf ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-300" />
+              ) : (
+                <Download className="w-3.5 h-3.5 text-amber-300" />
+              )}
+              <span className="hidden sm:inline">{isDownloadingPdf ? 'Saving...' : 'PDF'}</span>
             </button>
           )}
         </div>
       </div>
 
       {/* Main Scrollable Canvas Desk */}
-      <div className="flex-1 overflow-auto p-4 sm:p-8 flex justify-center items-start">
+      <div className="flex-1 overflow-auto p-3 sm:p-8 flex justify-center items-start preview-desk">
         <div
           style={{
-            transform: `scale(${zoomLevel / 100})`,
-            transformOrigin: 'top center',
-            transition: 'transform 0.15s ease-out',
+            width: `${Math.round(794 * scale)}px`,
+            height: `${Math.round(sheetHeight * scale)}px`,
           }}
-          className="my-2"
+          className="my-2 shrink-0 overflow-visible preview-scale-outer"
         >
-          {/* A4 Sheet Container */}
-          {/* Standard A4: 210mm x 297mm; Word Narrow Margins (0.5in / 12.7mm) */}
           <div
-            id="official-letter-sheet"
-            className={`w-[794px] min-h-[1123px] bg-white paper-sheet-shadow text-black p-[12.7mm] relative ${fontClass} text-[15px] leading-[1.6] select-text transition-all duration-200`}
             style={{
-              boxSizing: 'border-box',
+              transform: `scale(${scale})`,
+              transformOrigin: 'top left',
+              transition: 'transform 0.15s ease-out',
+              width: '794px',
             }}
+            className="preview-scale-wrapper"
           >
+            {/* A4 Sheet Container */}
+            {/* Standard A4: 210mm x 297mm; Word Narrow Margins (0.5in / 12.7mm) */}
+            <div
+              ref={sheetRef}
+              id="official-letter-sheet"
+              className={`w-[794px] min-h-[1123px] bg-white paper-sheet-shadow text-black p-[12.7mm] relative ${fontClass} text-[15px] leading-[1.6] select-text transition-all duration-200`}
+              style={{
+                boxSizing: 'border-box',
+              }}
+            >
             {/* Visual Margin Guides (Dashed hairline guides visible only when toggled) */}
             {showGuides && (
               <div className="absolute inset-[12.7mm] border border-dashed border-blue-400/50 pointer-events-none print-guide-marker">
@@ -378,18 +417,23 @@ ${data.signatoryName || data.fromName || '[NAME]'}
             </div>
 
             {/* CLOSING & SIGNATORY SECTION (Right-most) */}
-            <div className="mt-6 flex flex-col items-end text-right">
+            <div className="mt-6 flex flex-col items-end text-right print-avoid-break">
               <p className="font-semibold text-slate-950 mb-1">
                 {data.closing || 'Yours faithfully,'}
               </p>
               <p className="font-bold text-slate-950 uppercase tracking-tight">
                 {data.signatoryName || data.fromName || 'PRANITH KUMAR P'}
               </p>
+              {data.signatoryDesignation && data.signatoryDesignation.trim() && (
+                <div className="whitespace-pre-line text-sm text-slate-800 mt-0.5">
+                  {data.signatoryDesignation.trim()}
+                </div>
+              )}
             </div>
 
             {/* OPTIONAL HOD SIGN-OFF NOTE */}
             {data.includeHodForward && (
-              <div className="mt-8 pt-4 border-t border-slate-300 flex justify-between items-end">
+              <div className="mt-8 pt-4 border-t border-slate-300 flex justify-between items-end print-avoid-break">
                 <div className="space-y-0.5 pt-4">
                   <p className="font-bold text-slate-950">
                     {data.hodName || 'Dr. Head of the Department'}
@@ -400,6 +444,7 @@ ${data.signatoryName || data.fromName || '[NAME]'}
                 </div>
               </div>
             )}
+          </div>
           </div>
         </div>
       </div>

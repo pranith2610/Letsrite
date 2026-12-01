@@ -1,7 +1,7 @@
 // Service Worker for LetsRite PWA
-const CACHE_NAME = 'letsrite-v2';
+const CACHE_NAME = 'letsrite-v3';
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
@@ -16,9 +16,20 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Let browser handle normal network fetching
-  if (event.request.method !== 'GET') return;
+  const url = event.request.url;
+  // Never intercept non-GET, API calls, or blob/data URLs (fixes mobile file downloads)
+  if (
+    event.request.method !== 'GET' ||
+    !url.startsWith('http') ||
+    url.includes('/api/')
+  ) {
+    return;
+  }
+
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(event.request).catch(async () => {
+      const cached = await caches.match(event.request);
+      return cached || Response.error();
+    })
   );
 });
