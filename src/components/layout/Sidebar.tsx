@@ -9,9 +9,8 @@ import {
   BookTemplate, 
   Archive, 
   Settings as SettingsIcon,
-  ShieldCheck,
+  Info,
   Plus,
-  ExternalLink
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -52,6 +51,11 @@ export function Sidebar({ draftsCount = 0, isOpenMobile = false, onCloseMobile }
       name: 'Settings',
       href: '/settings',
       icon: SettingsIcon,
+    },
+    {
+      name: 'About',
+      href: '/about',
+      icon: Info,
     },
   ];
 
