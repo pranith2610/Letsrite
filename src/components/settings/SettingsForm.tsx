@@ -27,10 +27,17 @@ export function SettingsForm() {
   const [apiKey, setApiKey] = useState<string>('');
 
   useEffect(() => {
-    setSettings(getSettings());
-    if (typeof window !== 'undefined') {
-      setApiKey(window.localStorage.getItem('letsrite_gemini_api_key_override') || window.localStorage.getItem('vsb_gemini_api_key_override') || '');
-    }
+    const frame = requestAnimationFrame(() => {
+      setSettings(getSettings());
+      if (typeof window !== 'undefined') {
+        setApiKey(
+          window.localStorage.getItem('letsrite_gemini_api_key_override') ||
+            window.localStorage.getItem('vsb_gemini_api_key_override') ||
+            ''
+        );
+      }
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   if (!settings) {
@@ -183,7 +190,7 @@ export function SettingsForm() {
                 <button
                   key={f.id}
                   type="button"
-                  onClick={() => handleChange({ fontFamily: f.id as any })}
+                  onClick={() => handleChange({ fontFamily: f.id as AppSettings['fontFamily'] })}
                   className={`p-3 rounded-xl border text-left transition-all ${
                     settings.fontFamily === f.id
                       ? 'border-[#0f2942] bg-blue-50/50 shadow-2xs ring-1 ring-[#0f2942]'

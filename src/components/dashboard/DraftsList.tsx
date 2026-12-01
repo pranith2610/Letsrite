@@ -32,16 +32,19 @@ export function DraftsList({ onDraftCountChange, limit }: DraftsListProps) {
   const [loading, setLoading] = useState<boolean>(true);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
-  const loadDrafts = () => {
+  const loadDrafts = React.useCallback(() => {
     const list = getAllDrafts();
     setDrafts(list);
     onDraftCountChange?.(list.length);
     setLoading(false);
-  };
+  }, [onDraftCountChange]);
 
   useEffect(() => {
-    loadDrafts();
-  }, []);
+    const frame = requestAnimationFrame(() => {
+      loadDrafts();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [loadDrafts]);
 
   const handleDelete = () => {
     if (!deleteTargetId) return;

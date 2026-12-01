@@ -10,17 +10,8 @@ import { DraftsList } from '@/components/dashboard/DraftsList';
 import { getAllDrafts } from '@/utils/storage';
 import { 
   Plus, 
-  FileText, 
-  Sparkles, 
   BookTemplate, 
-  ShieldCheck, 
-  Printer, 
-  Download, 
   ArrowRight,
-  Clock,
-  Layers,
-  CheckCircle2,
-  Building
 } from 'lucide-react';
 
 export default function DashboardPage() {
@@ -29,8 +20,11 @@ export default function DashboardPage() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    const list = getAllDrafts();
-    setDraftsCount(list.length);
+    const frame = requestAnimationFrame(() => {
+      const list = getAllDrafts();
+      setDraftsCount(list.length);
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   return (

@@ -52,9 +52,12 @@ export function LetterPreview({
     if (typeof window !== 'undefined') {
       const screenWidth = window.innerWidth;
       if (screenWidth < 640) {
-        // Fits 794px A4 sheet cleanly within mobile screen width
-        const autoZoom = Math.min(100, Math.max(38, Math.floor(((screenWidth - 24) / 794) * 100)));
-        setZoomLevel(autoZoom);
+        const frame = requestAnimationFrame(() => {
+          // Fits 794px A4 sheet cleanly within mobile screen width
+          const autoZoom = Math.min(100, Math.max(38, Math.floor(((screenWidth - 24) / 794) * 100)));
+          setZoomLevel(autoZoom);
+        });
+        return () => cancelAnimationFrame(frame);
       }
     }
   }, []);

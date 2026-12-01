@@ -74,8 +74,14 @@ export function AiLetterModal({
   // Load custom API key from localStorage if saved
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const storedKey = window.localStorage.getItem('letsrite_gemini_api_key_override') || window.localStorage.getItem('vsb_gemini_api_key_override') || '';
-      setApiKey(storedKey);
+      const frame = requestAnimationFrame(() => {
+        const storedKey =
+          window.localStorage.getItem('letsrite_gemini_api_key_override') ||
+          window.localStorage.getItem('vsb_gemini_api_key_override') ||
+          '';
+        setApiKey(storedKey);
+      });
+      return () => cancelAnimationFrame(frame);
     }
   }, []);
 
@@ -132,9 +138,11 @@ export function AiLetterModal({
         4000
       );
       onClose();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('AI Generation Failed:', err);
-      setErrorMessage(err.message || 'Something went wrong while generating your letter.');
+      setErrorMessage(
+        err instanceof Error ? err.message : 'Something went wrong while generating your letter.'
+      );
     } finally {
       setIsGenerating(false);
     }

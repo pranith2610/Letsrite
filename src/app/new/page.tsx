@@ -20,11 +20,10 @@ import { LetterPreview } from '@/components/preview/LetterPreview';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { AiLetterModal } from '@/components/editor/AiLetterModal';
 import { useToast } from '@/context/ToastContext';
-import { Edit3, Eye, FileText, CheckCircle2, Sparkles } from 'lucide-react';
+import { Edit3, Eye } from 'lucide-react';
 
 function LetterEditorInner() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const { showToast } = useToast();
 
   const [letterData, setLetterData] = useState<LetterData>(INITIAL_LETTER_DATA);
@@ -43,63 +42,66 @@ function LetterEditorInner() {
 
   // Initialize data from query params or localStorage
   useEffect(() => {
-    const loadedSettings = getSettings();
-    setSettings(loadedSettings);
+    const frame = requestAnimationFrame(() => {
+      const loadedSettings = getSettings();
+      setSettings(loadedSettings);
 
-    const templateId = searchParams.get('template');
-    const draftId = searchParams.get('draft');
+      const templateId = searchParams.get('template');
+      const draftId = searchParams.get('draft');
 
-    if (draftId) {
-      const draft = getDraftById(draftId);
-      if (draft) {
-        setLetterData(draft.data);
-        setLastSavedText('Draft loaded');
-        showToast('Draft Loaded', draft.title, 'info');
-        return;
+      if (draftId) {
+        const draft = getDraftById(draftId);
+        if (draft) {
+          setLetterData(draft.data);
+          setLastSavedText('Draft loaded');
+          showToast('Draft Loaded', draft.title, 'info');
+          return;
+        }
       }
-    }
 
-    if (templateId) {
-      const tmpl = OFFICIAL_TEMPLATES.find((t) => t.id === templateId);
-      if (tmpl) {
+      if (templateId) {
+        const tmpl = OFFICIAL_TEMPLATES.find((t) => t.id === templateId);
+        if (tmpl) {
+          setLetterData({
+            ...INITIAL_LETTER_DATA,
+            title: tmpl.title,
+            subject: tmpl.subject,
+            salutation: tmpl.salutation,
+            content: tmpl.content,
+            closing: tmpl.closing,
+            signatoryDesignation: tmpl.defaultSignatoryDesignation,
+            place: loadedSettings.defaultPlace || 'Coimbatore',
+            fromInstitution: loadedSettings.defaultFromInstitution,
+            toName: loadedSettings.defaultToName,
+            toInstitution: loadedSettings.defaultToInstitution,
+            toAddressLine: loadedSettings.defaultToAddressLine,
+          });
+          setLastSavedText('Template applied');
+          showToast('Template Applied', tmpl.title, 'success');
+          return;
+        }
+      }
+
+      // Check autosave if starting blank
+      const autoSaved = getAutoSaveDraft();
+      if (autoSaved && autoSaved.letter && (autoSaved.letter.fromName || autoSaved.letter.content)) {
+        setLetterData(autoSaved.letter);
+        setLastSavedText('Auto-saved draft restored');
+      } else {
         setLetterData({
           ...INITIAL_LETTER_DATA,
-          title: tmpl.title,
-          subject: tmpl.subject,
-          salutation: tmpl.salutation,
-          content: tmpl.content,
-          closing: tmpl.closing,
-          signatoryDesignation: tmpl.defaultSignatoryDesignation,
           place: loadedSettings.defaultPlace || 'Coimbatore',
           fromInstitution: loadedSettings.defaultFromInstitution,
           toName: loadedSettings.defaultToName,
           toInstitution: loadedSettings.defaultToInstitution,
           toAddressLine: loadedSettings.defaultToAddressLine,
+          salutation: loadedSettings.defaultSalutation || 'Respected Sir,',
+          closing: loadedSettings.defaultClosing || 'Yours faithfully,',
         });
-        setLastSavedText('Template applied');
-        showToast('Template Applied', tmpl.title, 'success');
-        return;
+        setLastSavedText('New letter ready');
       }
-    }
-
-    // Check autosave if starting blank
-    const autoSaved = getAutoSaveDraft();
-    if (autoSaved && autoSaved.letter && (autoSaved.letter.fromName || autoSaved.letter.content)) {
-      setLetterData(autoSaved.letter);
-      setLastSavedText('Auto-saved draft restored');
-    } else {
-      setLetterData({
-        ...INITIAL_LETTER_DATA,
-        place: loadedSettings.defaultPlace || 'Coimbatore',
-        fromInstitution: loadedSettings.defaultFromInstitution,
-        toName: loadedSettings.defaultToName,
-        toInstitution: loadedSettings.defaultToInstitution,
-        toAddressLine: loadedSettings.defaultToAddressLine,
-        salutation: loadedSettings.defaultSalutation || 'Respected Sir,',
-        closing: loadedSettings.defaultClosing || 'Yours faithfully,',
-      });
-      setLastSavedText('New letter ready');
-    }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [searchParams, showToast]);
 
   // Real-time Auto-save with debounce
@@ -244,7 +246,14 @@ function LetterEditorInner() {
   };
 
   // Apply AI-generated fields into current letter
-  const handleApplyAiGenerated = (generated: any) => {
+  const handleApplyAiGenerated = (generated: {
+    title?: string;
+    subject?: string;
+    salutation?: string;
+    content?: string;
+    closing?: string;
+    suggestedDesignation?: string;
+  }) => {
     setLetterData((prev) => ({
       ...prev,
       title: generated.title || prev.title,

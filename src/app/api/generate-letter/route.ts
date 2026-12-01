@@ -75,7 +75,7 @@ Return ONLY valid JSON matching this schema:
     ];
 
     let responseText = '';
-    let lastError: any = null;
+    let lastError: unknown = null;
 
     for (const modelName of candidateModels) {
       try {
@@ -92,14 +92,15 @@ Return ONLY valid JSON matching this schema:
         if (responseText) {
           break; // successfully got response
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         lastError = err;
-        console.warn(`Model ${modelName} failed, trying next candidate:`, err?.message || err);
+        const msg = err instanceof Error ? err.message : String(err);
+        console.warn(`Model ${modelName} failed, trying next candidate:`, msg);
       }
     }
 
     if (!responseText) {
-      throw lastError || new Error('No candidate Gemini model responded.');
+      throw lastError instanceof Error ? lastError : new Error('No candidate Gemini model responded.');
     }
 
     let parsed;
@@ -122,9 +123,9 @@ Return ONLY valid JSON matching this schema:
         suggestedDesignation: parsed.suggestedDesignation || '',
       },
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Gemini API Generation Error:', err);
-    const message = err?.message || 'Failed to generate letter with AI.';
+    const message = err instanceof Error ? err.message : 'Failed to generate letter with AI.';
     return NextResponse.json(
       {
         error: message.includes('API key')
